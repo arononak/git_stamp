@@ -1,5 +1,7 @@
 .PHONY: get sync run build build_firebase_web tests tests_unit tests_integration screenshots benchmarks
 
+CHROMEDRIVER ?= npx --yes chromedriver
+
 get:
 	flutter pub get
 
@@ -48,8 +50,8 @@ tests_integration: get
 	rm -f -r test_project
 
 screenshots: get
-	npx --yes chromedriver --version
-	npx --yes chromedriver --port=4444 & echo $$! > chromedriver.pid
+	$(CHROMEDRIVER) --version
+	$(CHROMEDRIVER) --port=4444 & echo $$! > chromedriver.pid
 	sleep 2
 	echo "import 'dart:ui'; const physicalSize = Size(610, 885);" > integration_test/physical_size.dart
 	dart run git_stamp --build-type full

@@ -115,13 +115,27 @@ jobs:
       - name: Install screenshot dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick wget gnupg2
+          sudo apt-get install -y imagemagick wget gnupg2 unzip
           sudo install -d -m 0755 /etc/apt/keyrings
           wget -qO- https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor | sudo tee /etc/apt/keyrings/google-chrome.gpg > /dev/null
           echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
           sudo apt-get update
           sudo apt-get install -y google-chrome-stable
-      - run: make -C example benchmarks screenshots
+      - name: Install matching ChromeDriver
+        run: |
+          chrome_version="$(google-chrome --product-version)"
+          driver_url="$(curl --fail --silent --show-error https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json \
+            | jq -r --arg version "$chrome_version" '.versions[] | select(.version == $version) | .downloads.chromedriver[] | select(.platform == "linux64") | .url')"
+          if [ -z "$driver_url" ]; then
+            echo "No ChromeDriver found for Chrome $chrome_version" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/chromedriver"
+          curl --fail --location --silent --show-error "$driver_url" -o "$RUNNER_TEMP/chromedriver.zip"
+          unzip -q "$RUNNER_TEMP/chromedriver.zip" -d "$RUNNER_TEMP/chromedriver"
+          echo "$RUNNER_TEMP/chromedriver/chromedriver-linux64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/chromedriver/chromedriver-linux64/chromedriver" --version
+      - run: make -C example benchmarks screenshots CHROMEDRIVER=chromedriver
       - name: Commit generated assets
         run: |
           git config user.name 'github-actions[bot]'
