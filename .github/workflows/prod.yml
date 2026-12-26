@@ -19,6 +19,8 @@ jobs:
         with:
           flutter-version: '3.41.2'
           channel: 'stable'
+      - run: flutter pub get
+      - run: make generate_version_file
       - name: Validate release version
         run: |
           package_version="$(sed -n 's/^version: *//p' pubspec.yaml | head -n 1)"
@@ -31,8 +33,6 @@ jobs:
             echo "Generated CLI version $generated_version does not match v$package_version."
             exit 1
           fi
-      - run: flutter pub get
-      - run: make generate_version_file
       - run: git diff --exit-code -- bin/src/git_stamp_version.dart
       - run: make format-check
       - run: make -C example tests_unit
