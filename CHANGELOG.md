@@ -13,6 +13,10 @@
 
 # CHANGELOG
 
+## 6.0.1
+
+* README.md - Changed flag image
+
 ## 6.0.0
 
 * New design
