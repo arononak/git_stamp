@@ -43,7 +43,7 @@ Advanced await-less **information provider** & **development tool**.
 
 ## 📑️ About ([Changelog](CHANGELOG.md))
 
-[<img src="https://www.gov.pl/photo/f98cae42-2b90-4596-904c-752278f85606" height="100" align="right">](https://www.gov.pl/web/rolnictwo/produkt-polski1)
+<img src="./images/flag.jpeg" height="100" align="right">
 
 ### Why Git Stamp?
 
