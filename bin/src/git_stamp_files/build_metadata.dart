@@ -82,7 +82,7 @@ class BuildSystemInfo extends GitStampDataFile {
 
   @override
   String get variableContent {
-    final systemInfo = exec(['flutter', 'doctor', '--verbose']);
+    final systemInfo = execFlutter(['doctor', '--verbose']);
 
     return systemInfo.toString().trim();
   }
@@ -99,8 +99,7 @@ class BuildMachine extends GitStampDataFile {
 
   @override
   String get variableContent {
-    final buildMachine = exec([
-      'flutter',
+    final buildMachine = execFlutter([
       '--no-version-check',
       '--version',
       '--machine',

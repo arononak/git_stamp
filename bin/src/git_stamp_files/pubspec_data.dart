@@ -14,8 +14,7 @@ class Packages extends GitStampDataFile {
   String get variableName => 'gitStampPackages';
 
   @override
-  String get variableContent => exec([
-        'flutter',
+  String get variableContent => execFlutter([
         '--no-version-check',
         'pub',
         'pub',
@@ -35,6 +34,5 @@ class Deps extends GitStampDataFile {
   String get variableName => 'gitStampDeps';
 
   @override
-  String get variableContent =>
-      exec(['flutter', 'pub', 'deps', '--style=list']);
+  String get variableContent => execFlutter(['pub', 'deps', '--style=list']);
 }

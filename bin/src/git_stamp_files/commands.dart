@@ -58,6 +58,14 @@ String exec(List<String> args) {
   return result.stdout.toString().trimRight();
 }
 
+String execFlutter(List<String> args) {
+  return exec(
+    Platform.isWindows
+        ? ['cmd.exe', '/c', 'flutter', ...args]
+        : ['flutter', ...args],
+  );
+}
+
 String execOptional(List<String> args) {
   final result = Process.runSync(
     args.first,

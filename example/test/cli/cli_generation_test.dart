@@ -118,14 +118,10 @@ void main() {
   });
 
   test('build machine output remains valid JSON', () {
-    final flutterVersion = Process.runSync(
-      'flutter',
+    final flutterVersion = generator_files.execFlutter(
       ['--no-version-check', '--version', '--machine'],
     );
-    expect(flutterVersion.exitCode, 0,
-        reason: flutterVersion.stderr.toString());
-
-    final expected = jsonDecode(flutterVersion.stdout.toString());
+    final expected = jsonDecode(flutterVersion);
     final generated =
         jsonDecode(generator_files.BuildMachine(null).variableContent);
 
