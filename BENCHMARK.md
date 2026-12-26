@@ -1,6 +1,6 @@
-# Commit count: 907
+# Commit count: 913
 | Build type | Generating time | Number of dart files generated | Size of generated dart files |
 |------------|-----------------|-------------------------------|------------------------------|
-| FULL | 23.42 | 28 | 9.2 MB |
-| LITE | 4.90 | 28 | 269.8 KB |
-| ICON | 0.79 | 8 | 6.0 KB |
+| FULL | 16.29 | 28 | 10.3 MB |
+| LITE | 3.85 | 28 | 297 KB |
+| ICON | 0.57 | 8 | 6 KB |
