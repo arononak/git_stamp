@@ -56,31 +56,48 @@ class BuildMachine {
   ///
   /// Requires json map.
   factory BuildMachine.fromJson(Map<String, dynamic> json) => BuildMachine(
-    frameworkVersion: json['frameworkVersion'] ?? 'null',
-    channel: json['channel'] ?? 'null',
-    repositoryUrl: json['repositoryUrl'] ?? 'null',
-    frameworkRevision: json['frameworkRevision'] ?? 'null',
-    frameworkCommitDate: json['frameworkCommitDate'] ?? 'null',
-    engineRevision: json['engineRevision'] ?? 'null',
-    dartSdkVersion: json['dartSdkVersion'] ?? 'null',
-    devToolsVersion: json['devToolsVersion'] ?? 'null',
-    flutterVersion: json['flutterVersion'] ?? 'null',
-    flutterRoot: json['flutterRoot'] ?? 'null',
-  );
+        frameworkVersion: json['frameworkVersion'] is String
+            ? json['frameworkVersion'] as String
+            : '',
+        channel: json['channel'] is String ? json['channel'] as String : '',
+        repositoryUrl: json['repositoryUrl'] is String
+            ? json['repositoryUrl'] as String
+            : '',
+        frameworkRevision: json['frameworkRevision'] is String
+            ? json['frameworkRevision'] as String
+            : '',
+        frameworkCommitDate: json['frameworkCommitDate'] is String
+            ? json['frameworkCommitDate'] as String
+            : '',
+        engineRevision: json['engineRevision'] is String
+            ? json['engineRevision'] as String
+            : '',
+        dartSdkVersion: json['dartSdkVersion'] is String
+            ? json['dartSdkVersion'] as String
+            : '',
+        devToolsVersion: json['devToolsVersion'] is String
+            ? json['devToolsVersion'] as String
+            : '',
+        flutterVersion: json['flutterVersion'] is String
+            ? json['flutterVersion'] as String
+            : '',
+        flutterRoot:
+            json['flutterRoot'] is String ? json['flutterRoot'] as String : '',
+      );
 
   /// Creates an instance of [BuildMachine].
   ///
   /// Assigns one value to each field, e.g. "null" or "ENCRYPTED".
   factory BuildMachine.all(String value) => BuildMachine(
-    frameworkVersion: value,
-    channel: value,
-    repositoryUrl: value,
-    frameworkRevision: value,
-    frameworkCommitDate: value,
-    engineRevision: value,
-    dartSdkVersion: value,
-    devToolsVersion: value,
-    flutterVersion: value,
-    flutterRoot: value,
-  );
+        frameworkVersion: value,
+        channel: value,
+        repositoryUrl: value,
+        frameworkRevision: value,
+        frameworkCommitDate: value,
+        engineRevision: value,
+        dartSdkVersion: value,
+        devToolsVersion: value,
+        flutterVersion: value,
+        flutterRoot: value,
+      );
 }

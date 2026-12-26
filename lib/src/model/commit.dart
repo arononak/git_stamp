@@ -39,10 +39,12 @@ class Commit extends Dateable {
   ///
   /// Requires json map.
   factory Commit.fromJson(Map<String, dynamic> json) => Commit(
-    hash: json['hash'] ?? 'null',
-    subject: json['subject'] ?? 'null',
-    date: json['date'] ?? 'null',
-    authorName: json['authorName'] ?? 'null',
-    authorEmail: json['authorEmail'] ?? 'null',
-  );
+        hash: json['hash'] is String ? json['hash'] as String : '',
+        subject: json['subject'] is String ? json['subject'] as String : '',
+        date: json['date'] is String ? json['date'] as String : '',
+        authorName:
+            json['authorName'] is String ? json['authorName'] as String : '',
+        authorEmail:
+            json['authorEmail'] is String ? json['authorEmail'] as String : '',
+      );
 }

@@ -111,9 +111,7 @@ Text('SHA: ${GitStamp.sha}'),
 
 ```yml
 dependencies:
-  git_stamp: ^5.2.0
-dependency_overrides:
-  meta: ^1.1.5
+  git_stamp: ^6.0.0
 ```
 
 ## [🏗️ Generating](GENERATING.md)

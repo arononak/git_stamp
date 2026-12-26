@@ -23,8 +23,10 @@ class Tag extends Dateable {
   /// Creates an instance of [Tag].
   ///
   /// Requires json map.
-  factory Tag.fromJson(Map<String, dynamic> json) =>
-      Tag(name: json['name'] ?? 'null', date: json['date'] ?? 'null');
+  factory Tag.fromJson(Map<String, dynamic> json) => Tag(
+        name: json['name'] is String ? json['name'] as String : '',
+        date: json['date'] is String ? json['date'] as String : '',
+      );
 
   /// Creates an instance of [Tag].
   ///

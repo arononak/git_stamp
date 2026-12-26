@@ -12,4 +12,9 @@ extension WidgetTesterExtension on WidgetTester {
       ),
     );
   }
+
+  Future<void> settleForScreenshot() async {
+    await pump(const Duration(milliseconds: 500));
+    await pump(const Duration(milliseconds: 500));
+  }
 }

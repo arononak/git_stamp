@@ -22,8 +22,7 @@ void main() {
       ),
       isDark: true,
     );
-    await tester.pump(Duration(seconds: 5));
-    await tester.pump(Duration(seconds: 5));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_commit_diff');
   });
 
@@ -31,8 +30,7 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: GitStamp.mainPage());
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_list');
   });
 
@@ -40,9 +38,9 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: SettingsPage(), isDark: true);
+    await tester.settleForScreenshot();
     await tester.tap(find.byType(IconButton));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_icon');
   });
 
@@ -50,8 +48,7 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: GitStamp.mainPage(showFiles: true));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_files');
   });
 
@@ -62,8 +59,7 @@ void main() {
       page: GitStamp.mainPage(showDetails: true),
       isDark: true,
     );
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_details');
   });
 
@@ -71,11 +67,9 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: GitStamp.mainPage(showDetails: true));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
-    await tester.tap(find.byIcon(Icons.settings));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_git_config');
   });
 
@@ -83,11 +77,9 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: GitStamp.mainPage(showDetails: true));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
     await tester.tap(find.byKey(Key('show_tags_icon')));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_tags');
   });
 
@@ -95,11 +87,9 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: GitStamp.mainPage(), isDark: true);
-    await tester.pump(Duration(seconds: 10));
-    await tester.pump(Duration(seconds: 10));
+    await tester.settleForScreenshot();
     await tester.tap(find.byType(GitStampCommitListElement).first);
-    await tester.pump(Duration(seconds: 10));
-    await tester.pump(Duration(seconds: 10));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_short_diff');
   });
 
@@ -107,11 +97,9 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: GitStamp.mainPage(showDetails: true));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
-    await tester.tap(find.byIcon(Icons.data_object));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
+    await tester.tap(find.byIcon(Icons.data_object_rounded));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_deps');
   });
 
@@ -122,11 +110,9 @@ void main() {
       page: GitStamp.mainPage(showDetails: true),
       isDark: true,
     );
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
-    await tester.tap(find.byIcon(Icons.data_array));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
+    await tester.tap(find.byIcon(Icons.inventory_2_outlined));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_packages');
   });
 }

@@ -19,16 +19,21 @@ const _copyrights = r'''
 String rawGitStampNode(
   GitStampBuildModel model,
   String decryptedTestText,
-  dynamic encryptedTestText,
-) =>
-    _copyrights +
-    _content(model) +
-    (model.encrypt
-        ? _encryptedImpl(decryptedTestText, encryptedTestText)
-        : _decryptedImpl(model));
+  Uint8List? encryptedTestText,
+) {
+  if (model.encrypt) {
+    if (encryptedTestText == null) {
+      throw ArgumentError.notNull('encryptedTestText');
+    }
+    return _copyrights +
+        _content(model) +
+        _encryptedImpl(decryptedTestText, encryptedTestText);
+  }
 
-String _content(GitStampBuildModel model) =>
-    '''
+  return _copyrights + _content(model) + _decryptedImpl(model);
+}
+
+String _content(GitStampBuildModel model) => '''
 library git_stamp;
 
 import 'package:flutter/services.dart';
@@ -71,8 +76,7 @@ import 'data/tool_version.dart';
 
 ''';
 
-String _decryptedImpl(GitStampBuildModel model) =>
-    '''
+String _decryptedImpl(GitStampBuildModel model) => '''
 final GitStamp = GitStampNodeImpl();
 
 class GitStampNodeImpl extends GitStampNode {
@@ -219,8 +223,8 @@ class GitStampNodeImpl extends GitStampNode {
 
   @override String get commitListString => _decrypt(gitStampCommitList) ?? '[]';
   @override String get sha => latestCommit?.hash ?? (isEncrypted ?'ENCRYPTED' : 'REPO WITHOUT COMMITS');
-  @override String get diffListString => _decrypt(gitStampDiffList) ?? '[]';
-  @override String get diffStatListString => _decrypt(gitStampDiffStatList) ?? '[]';
+  @override String get diffListString => _decrypt(gitStampDiffList) ?? '{}';
+  @override String get diffStatListString => _decrypt(gitStampDiffStatList) ?? '{}';
   @override String get buildMachineString => _decrypt(gitStampBuildMachine) ?? '{}';
   @override BuildMachine get buildMachine => isEncrypted ? BuildMachine.all('ENCRYPTED') : super.buildMachine;
   @override String get buildBranch => _decrypt(gitStampBuildBranch) ?? 'ENCRYPTED';

@@ -2,8 +2,9 @@
 
 | 🆕 **Version** | 🗓️ **Date**         | 📝 **Change Description**  |
 | ------------- | ------------------ | ---------------------------- |
-| Version 7     | Someday it will be | 🧩 Pure Dart - 2 packages    |
-| Version 6     | Someday it will be | 📦 JSON data export          |
+| Version 8     | Someday it will be | 🧩 Pure Dart - 2 packages    |
+| Version 7     | Someday it will be | 📦 JSON data export          |
+| Version 6     | 26.12.2025         | 💡 New design                |
 | Version 5     | 07.10.2024         | 🔐 Data encription           |
 | Version 4     | 24.07.2024         | 🌟 New `icon` build-type     |
 | Version 3     | 30.06.2024         | 🔧 New `gen-only` build-type |
@@ -11,6 +12,15 @@
 | Version 1     | 11.12.2023         | 🚀 First version             |
 
 # CHANGELOG
+
+## 6.0.0
+
+* New design
+
+<details>
+<summary>Image</summary>
+<p><img src="https://github.com/arononak/git_stamp/blob/main/changelog/6.0.0.png?raw=true" alt="Image"></p>
+</details>
 
 ## 5.10.1
 

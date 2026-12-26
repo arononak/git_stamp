@@ -35,10 +35,13 @@ dart run git_stamp
 | 13  | app-name            |
 | 14  | git-config          |
 | 15  | git-remote          |
-| 16  | git-remote-list     |
-| 17  | git-tag-list        |
-| 18  | git-branch-list     |
-| 19  | git-reflog          |
+| 16  | git-config-list     |
+| 17  | git-count-objects   |
+| 18  | git-tag-list        |
+| 19  | git-branch-list     |
+| 20  | git-reflog          |
+| 21  | packages            |
+| 22  | deps                |
 
 ### 3. Optimization
 

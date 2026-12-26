@@ -3,74 +3,55 @@ name: prod
 on:
   push:
     tags:
-    - 'v[0-9]+.[0-9]+.[0-9]+*'
+      - 'v*'
+
+permissions:
+  contents: read
 
 jobs:
-  format_code:
-    permissions:
-      contents: write
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - uses: dart-lang/setup-dart@v1
-      - run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout main
-          git pull origin main
-          make generate_version_file
-          dart format .
-          git add .
-          if ! git diff-index --quiet HEAD; then
-            git commit -m 'Code update'
-            git push origin HEAD:main
-          fi
-  generate_doc:
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    needs: format_code
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+          ref: ${{ github.ref }}
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.1'
+          flutter-version: '3.41.2'
           channel: 'stable'
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '21'
-      - run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git checkout main
-          git pull origin main
-          flutter pub get
-          dart doc
-          git add .
-          if ! git diff-index --quiet HEAD; then
-            git commit -m 'DOC update'
-            git push origin HEAD:main
+      - name: Validate release version
+        run: |
+          package_version="$(sed -n 's/^version: *//p' pubspec.yaml | head -n 1)"
+          generated_version="$(sed -n "s/^const gitStampVersion = '\\(.*\\)';/\\1/p" bin/src/git_stamp_version.dart)"
+          if [ "$GITHUB_REF_NAME" != "v$package_version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match pubspec version $package_version."
+            exit 1
           fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          if [ "$generated_version" != "v$package_version" ]; then
+            echo "Generated CLI version $generated_version does not match v$package_version."
+            exit 1
+          fi
+      - run: flutter pub get
+      - run: make generate_version_file
+      - run: git diff --exit-code -- bin/src/git_stamp_version.dart
+      - run: make format-check
+      - run: flutter analyze
+      - run: make -C example tests_unit
+      - run: dart pub publish --dry-run
+
   publish:
-    permissions:
-      id-token: write
+    needs: validate
     runs-on: ubuntu-latest
-    needs: generate_doc
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - uses: dart-lang/setup-dart@v1
+          ref: ${{ github.ref }}
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.1'
+          flutter-version: '3.41.2'
           channel: 'stable'
       - run: flutter pub get
       - run: dart pub publish --force

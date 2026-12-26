@@ -14,7 +14,13 @@ import 'model/package.dart';
 import 'model/tag.dart';
 
 extension _StringExtension on String {
-  dynamic get jsonDecode => json.decode(this);
+  dynamic get jsonDecode {
+    try {
+      return json.decode(this);
+    } on FormatException {
+      return null;
+    }
+  }
 }
 
 /// The [GitStampNode] class contains information provided during generation.
@@ -58,9 +64,19 @@ abstract class GitStampNode {
   String get commitListString => '[]';
 
   /// Commit List.
-  List<Commit> get commitList => commitListString.jsonDecode
-      .map<Commit>((json) => Commit.fromJson(json))
-      .toList();
+  List<Commit> get commitList {
+    final decoded = commitListString.jsonDecode;
+    if (decoded is! List) return [];
+
+    return decoded
+        .whereType<Map>()
+        .map(
+          (json) => Commit.fromJson(
+            json.map((key, value) => MapEntry('$key', value)),
+          ),
+        )
+        .toList();
+  }
 
   /// Latest Commit.
   Commit? get latestCommit => commitList.firstOrNull;
@@ -75,8 +91,18 @@ abstract class GitStampNode {
   String get tagListString => '[]';
 
   /// Tag List.
-  List<Tag> get tagList =>
-      tagListString.jsonDecode.map<Tag>((json) => Tag.fromJson(json)).toList();
+  List<Tag> get tagList {
+    final decoded = tagListString.jsonDecode;
+    if (decoded is! List) return [];
+
+    return decoded
+        .whereType<Map>()
+        .map(
+          (json) =>
+              Tag.fromJson(json.map((key, value) => MapEntry('$key', value))),
+        )
+        .toList();
+  }
 
   /// Tag List Count.
   int get tagListCount => tagList.length;
@@ -85,28 +111,49 @@ abstract class GitStampNode {
   String get diffListString => '{}';
 
   /// Diff List.
-  DiffList get diffList =>
-      DiffList.fromJson(diffListString.replaceAll(r"\'", "'").jsonDecode);
+  DiffList get diffList {
+    final decoded = diffListString.replaceAll(r"\'", "'").jsonDecode;
+    if (decoded is! Map) return DiffList({});
+
+    return DiffList.fromJson(
+      decoded.map((key, value) => MapEntry('$key', value)),
+    );
+  }
 
   /// Diff Stat List as JSON.
   String get diffStatListString => '{}';
 
   /// Diff Stat List.
-  DiffList get diffStatList =>
-      DiffList.fromJson(diffStatListString.replaceAll(r"\'", "'").jsonDecode);
+  DiffList get diffStatList {
+    final decoded = diffStatListString.replaceAll(r"\'", "'").jsonDecode;
+    if (decoded is! Map) return DiffList({});
+
+    return DiffList.fromJson(
+      decoded.map((key, value) => MapEntry('$key', value)),
+    );
+  }
 
   /// Return [BuildMachine] as JSON.
   String get buildMachineString => '';
 
   /// Returns [BuildMachine].
-  BuildMachine get buildMachine =>
-      BuildMachine.fromJson(buildMachineString.jsonDecode);
+  BuildMachine get buildMachine {
+    final decoded = buildMachineString.jsonDecode;
+    if (decoded is! Map) return BuildMachine.all('');
+
+    return BuildMachine.fromJson(
+      decoded.map((key, value) => MapEntry('$key', value)),
+    );
+  }
 
   /// List of observable files in a git repository as String.
   String get observedFiles => '';
 
   /// List of observable files in a git repository as List.
-  List<String> get observedFilesList => observedFiles.split(RegExp(r'\r?\n'));
+  List<String> get observedFilesList => observedFiles
+      .split(RegExp(r'\r?\n'))
+      .where((file) => file.isNotEmpty)
+      .toList();
 
   /// Number of observable files in git repository.
   int get observedFilesCount => observedFilesList.length;
@@ -115,7 +162,10 @@ abstract class GitStampNode {
   String get branchListString => '';
 
   /// List of branches in git repository as List.
-  List<String> get branchList => branchListString.split(RegExp(r'\r?\n'));
+  List<String> get branchList => branchListString
+      .split(RegExp(r'\r?\n'))
+      .where((branch) => branch.isNotEmpty)
+      .toList();
 
   /// Number of branches in the repository.
   int get branchListCount => branchList.length;
@@ -124,8 +174,15 @@ abstract class GitStampNode {
   String get packageListString => '[]';
 
   /// List of packages that are in pubspec.yaml as List.
-  List<Package> get packageList =>
-      Packages.fromJson(packageListString.jsonDecode).packages ?? [];
+  List<Package> get packageList {
+    final decoded = packageListString.jsonDecode;
+    if (decoded is! Map) return [];
+
+    return Packages.fromJson(
+          decoded.map((key, value) => MapEntry('$key', value)),
+        ).packages ??
+        [];
+  }
 
   /// The number of packages that are in pubspec.yaml.
   int get packageListCount => packageList.length;

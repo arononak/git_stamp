@@ -1,26 +1,31 @@
-sync:
+.PHONY: get sync run build build_firebase_web tests tests_unit tests_integration screenshots benchmarks
+
+get:
+	flutter pub get
+
+sync: get
 	dart run git_stamp --build-type full --adding-packages disabled
 
-run:
+run: get
 	flutter run -d linux
 
 build: sync
 	flutter build web --release --web-renderer canvaskit
 
-build_firebase_web:
+build_firebase_web: get
 	dart run git_stamp --build-type full --adding-packages disabled --encrypt --debug-compile-key
 	flutter build web --release --web-renderer canvaskit
 	mkdir -p build/encrypted
 	cp -r build/web/* build/encrypted/
-	mv build/encrypted build/web/ 
+	mv build/encrypted build/web/
 	dart run git_stamp --build-type full --adding-packages disabled
 	flutter build web --release --web-renderer canvaskit
 
 tests: tests_unit tests_integration
 
-tests_unit:
+tests_unit: get
 	dart run git_stamp --gen-only-all
-	flutter test test/type_custom_tests.dart
+	flutter test test
 
 ifdef WINDOWS
     COPY = copy
@@ -28,9 +33,10 @@ else
     COPY = cp
 endif
 
-tests_integration:
-	flutter create test_project
+tests_integration: get
+	flutter create --platforms web test_project
 	$(COPY) test_pubspec.yaml test_project/pubspec.yaml
+	$(COPY) integration_test/generated_app_main.dart test_project/lib/main.dart
 	cd test_project && flutter pub get
 	cd test_project && dart run git_stamp && flutter build web
 	cd test_project && dart run git_stamp --gen-only build-branch,build-date-time && flutter build web
@@ -41,9 +47,9 @@ tests_integration:
 	cd test_project && dart run git_stamp --build-type full --encrypt && flutter build web
 	rm -f -r test_project
 
-screenshots:
-	npx @puppeteer/browsers install chromedriver@stable
-	npx chromedriver --port=4444 & echo $$! > chromedriver.pid
+screenshots: get
+	npx --yes chromedriver --version
+	npx --yes chromedriver --port=4444 & echo $$! > chromedriver.pid
 	sleep 2
 	echo "import 'dart:ui'; const physicalSize = Size(610, 885);" > integration_test/physical_size.dart
 	dart run git_stamp --build-type full
@@ -86,11 +92,10 @@ screenshots:
 	mv short_diff.png ../images
 	mv details_encrypted.png ../images
 	mv decrypt.png ../images
-	kill $$(cat chromedriver.pid)
+	kill $$(cat chromedriver.pid) 2>/dev/null || true
 	rm -f chromedriver.pid
-	rm -f -r chromedriver
 
-benchmarks:
+benchmarks: get
 	dart run git_stamp --benchmark
 	rm -f ../BENCHMARK.md
 	echo "# Commit count: $$(jq -r '.commitCount' benchmark.json)" > temp_table.md

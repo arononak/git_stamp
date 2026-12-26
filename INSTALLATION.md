@@ -4,9 +4,7 @@
 
 ```yml
 dependencies:
-  git_stamp: ^5.2.0
-dependency_overrides:
-  meta: ^1.1.5
+  git_stamp: ^6.0.0
 ```
 
 ### 2. `.gitignore`
@@ -16,7 +14,7 @@ dependency_overrides:
 > 
 > ```echo -e "\n/lib/git_stamp/" >> .gitignore```.
 > 
-> If you add a **/git_stamp** folder for the repository and use the `FULL` version, the size of the repository will grow EXPONENTIALLY.
+> Generated files can be large, especially with the `FULL` build type, so avoid committing them.
 
 ### 3. `analysis_options.yaml`
 
@@ -37,28 +35,29 @@ name: build_and_deploy
 on:
   push:
     branches: [main]
-  pull_request_target:
+  pull_request:
     branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.22.2'
+          flutter-version: '3.27.1'
           channel: 'stable'
       - run: flutter --version
-      - uses: actions/setup-java@v1
+      - uses: actions/setup-java@v4
         with:
-          java-version: "12.x"
+          distribution: 'zulu'
+          java-version: '21'
       - run: flutter pub get
       - run: dart run git_stamp
-      - run: flutter build web --release --web-renderer canvaskit
-      - uses: actions/upload-artifact@master
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
         with:
           name: build
           path: build/web
@@ -66,9 +65,10 @@ jobs:
     name: "Deploy"
     runs-on: ubuntu-latest
     needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/download-artifact@master
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: build
           path: build/web

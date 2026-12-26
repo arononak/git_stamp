@@ -17,7 +17,7 @@ class GitStampEncrypt {
     return Encrypter(AES(key)).encrypt(text, iv: iv).bytes;
   }
 
-  static String decrypt(Uint8List text, key, iv) {
+  static String decrypt(Uint8List text, Uint8List key, Uint8List iv) {
     return Encrypter(AES(Key(key))).decrypt(Encrypted(text), iv: IV(iv));
   }
 
@@ -25,9 +25,7 @@ class GitStampEncrypt {
     final hexKey = key.bytes.asHex;
     final hexIv = iv.bytes.asHex;
 
-    GitStampLogger.lightYellow('KEY: ${hexKey.join(' ')}');
-    GitStampLogger.lightYellow('IV: ${hexIv.join(' ')}');
-    GitStampLogger.lightYellow('');
+    GitStampLogger.credentials(hexKey.join(' '), hexIv.join(' '));
   }
 }
 

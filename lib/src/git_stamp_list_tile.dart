@@ -46,14 +46,33 @@ class GitStampListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onPressed,
-      splashColor: Colors.orange[900],
-      child: ListTile(
-        title: const Text('Git Stamp Page'),
-        subtitle: Text(gitStamp.sha),
-        leading: const Icon(Icons.commit),
-        splashColor: Colors.orange,
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        splashColor: Theme.of(context).colorScheme.primaryContainer,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
+          ),
+          title: const Text(
+            'Git Stamp',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text(
+            gitStamp.sha,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          leading: CircleAvatar(
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+            foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+            child: const Icon(Icons.commit),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+        ),
       ),
     );
   }

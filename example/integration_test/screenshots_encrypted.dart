@@ -13,8 +13,7 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: GitStamp.mainPage(showDetails: true));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_details_encrypted');
   });
 
@@ -22,9 +21,9 @@ void main() {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpPage(page: GitStamp.mainPage(), isDark: true);
+    await tester.settleForScreenshot();
     await tester.tap(find.byIcon(Icons.lock_open));
-    await tester.pump(Duration(seconds: 2));
-    await tester.pump(Duration(seconds: 2));
+    await tester.settleForScreenshot();
     await binding.takeScreenshot('screenshot_decrypt');
   });
 }

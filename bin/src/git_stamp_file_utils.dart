@@ -2,8 +2,10 @@
 // Licensed under the MIT license.
 // If you have any feedback, please contact me at arononak@gmail.com
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
@@ -26,12 +28,11 @@ sealed class GitStampFile {
 
   @mustCallSuper
   void generate() {
+    Directory(directory).createSync(recursive: true);
     File(path).writeAsStringSync(content);
 
     if (loggingEnabled) {
-      GitStampLogger.lightGrey(
-        'Generated ${fileSize(path, decimals: 1).padLeft(13)}               $path',
-      );
+      GitStampLogger.generatedFile(path, fileSize(path, decimals: 1));
     }
   }
 }
@@ -41,7 +42,7 @@ class GitStampMainFile extends GitStampFile {
   String get directory => 'lib/git_stamp';
 }
 
-typedef EncryptFunction = dynamic Function(String data);
+typedef EncryptFunction = Uint8List Function(String data);
 
 class GitStampDataFile extends GitStampFile {
   EncryptFunction? encrypt;
@@ -57,9 +58,15 @@ class GitStampDataFile extends GitStampFile {
 
   @override
   String get content {
-    return encrypt == null
-        ? '''const $variableName = r\'\'\'$variableContent\'\'\';'''
-        : '''import 'dart:typed_data'; var $variableName = Uint8List.fromList(${encrypt?.call(variableContent)});''';
+    final encryptData = encrypt;
+    if (encryptData == null) {
+      final literal = jsonEncode(variableContent).replaceAll(r'$', r'\$');
+      return 'const $variableName = $literal;';
+    }
+
+    final encryptedData = encryptData(variableContent);
+    return "import 'dart:typed_data'; "
+        'var $variableName = Uint8List.fromList($encryptedData);';
   }
 }
 
@@ -102,15 +109,22 @@ String directorySize(String path, {int decimals = 1}) {
 }
 
 String formatSize(int size, {int decimals = 1}) {
-  const suffixes = ["B ", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
+  const suffixes = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
 
   if (size <= 0) {
     return "0 B";
   }
 
   final i = (log(size) / log(1024)).floor();
+  final suffixIndex = i.clamp(0, suffixes.length - 1).toInt();
+  final value = (size / pow(1024, suffixIndex)).toStringAsFixed(
+    suffixIndex == 0 ? 0 : decimals,
+  );
+  final formattedValue = value.contains('.')
+      ? value.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
+      : value;
 
-  return '${(size / pow(1024, i)).toStringAsFixed(decimals)} ${suffixes[i]}';
+  return '$formattedValue ${suffixes[suffixIndex]}';
 }
 
 String fileSize(String path, {int decimals = 1}) {

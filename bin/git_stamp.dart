@@ -4,7 +4,6 @@
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:core';
 
 import 'package:args/args.dart';
 
@@ -16,8 +15,7 @@ import 'src/git_stamp_version.dart';
 
 import 'src/git_stamp_files.dart';
 
-const _decryptedTestText =
-    'Aron Aron uber alles, a napewno ponad mojego wspaniałego i cudownego Łukaszka i jego przyjaciela cwaniaka misiora z żółtymi zębami jak koń. Po wyroku sądu dopisze tu jego przeklęte nazwisko xd';
+const _decryptedTestText = 'Git Stamp encryption verification';
 
 final _parser = ArgParser()
   ..addFlag('help', abbr: 'h', negatable: false)
@@ -88,9 +86,9 @@ final _parser = ArgParser()
   );
 
 class _GenerationResult {
-  String generationTimeSeconds;
-  String filesSize;
-  int filesCount;
+  final String generationTimeSeconds;
+  final String filesSize;
+  final int filesCount;
 
   _GenerationResult({
     required this.generationTimeSeconds,
@@ -98,26 +96,32 @@ class _GenerationResult {
     required this.filesCount,
   });
 
-  void print() {
-    GitStampLogger.lightGreen(
-      'Generation time: ${generationTimeSeconds}s'
-      '\n'
-      'Size of generated $filesCount files: $filesSize',
+  void printSummary() {
+    GitStampLogger.summary(
+      generationTime: generationTimeSeconds,
+      filesCount: filesCount,
+      filesSize: filesSize,
     );
   }
 
   Map<String, dynamic> get asMap => {
-    'generationTimeSeconds': generationTimeSeconds,
-    'filesSize': filesSize,
-    'filesCount': filesCount,
-  };
+        'generationTimeSeconds': generationTimeSeconds,
+        'filesSize': filesSize,
+        'filesCount': filesCount,
+      };
 
-  static String benchmark(full, lite, icon, commitCount) => jsonEncode({
-    'full': full.asMap,
-    'lite': lite.asMap,
-    'icon': icon.asMap,
-    'commitCount': commitCount,
-  });
+  static String benchmark(
+    _GenerationResult full,
+    _GenerationResult lite,
+    _GenerationResult icon,
+    String commitCount,
+  ) =>
+      jsonEncode({
+        'full': full.asMap,
+        'lite': lite.asMap,
+        'icon': icon.asMap,
+        'commitCount': commitCount,
+      });
 }
 
 extension DurationExtension on Duration {
@@ -134,19 +138,31 @@ extension DurationExtension on Duration {
   }
 }
 
+int? parseLimit(Object? value) {
+  if (value == null) return null;
+
+  final limit = int.tryParse(value.toString());
+  if (limit == null || limit < 1) {
+    throw const FormatException(
+      'The --limit value must be a positive integer.',
+    );
+  }
+  return limit;
+}
+
 Future<void> main(List<String> arguments) async {
   try {
     final results = _parser.parse(arguments);
 
     if (results['help']) {
       final usage = _parser.usage.split('\n').map((e) => '    $e').join('\n');
-      GitStampLogger.lightGrey(usage);
+      GitStampLogger.printDefault(usage);
       return;
     } else if (results['version']) {
       GitStampLogger.printDefault(gitStampVersion);
       return;
     } else if (results['gen-only-options']) {
-      GitStampLogger.lightGrey(GitStampBuildModel.genOnlyOptions.toString());
+      GitStampLogger.optionList(GitStampBuildModel.genOnlyOptions);
       return;
     } else if (results['benchmark']) {
       GitStampFile.loggingEnabled = false;
@@ -156,7 +172,7 @@ Future<void> main(List<String> arguments) async {
       final commitCount = exec(['git', 'rev-list', '--count', 'HEAD']);
       final json = _GenerationResult.benchmark(full, lite, icon, commitCount);
       File('./benchmark.json').writeAsStringSync(json);
-      GitStampLogger.lightGreen('File `benchmark.json` was saved!');
+      GitStampLogger.success('Saved benchmark.json');
       return;
     } else if (results['gen-only-all']) {
       final result = await _generate(
@@ -164,7 +180,7 @@ Future<void> main(List<String> arguments) async {
         encryptEnabled: false,
         genOnly: GitStampBuildModel.genOnlyOptions.toList(),
       );
-      result.print();
+      result.printSummary();
       return;
     }
 
@@ -174,7 +190,7 @@ Future<void> main(List<String> arguments) async {
     final addingPackageEnabled = results['adding-packages'] == 'enabled';
     final isCustom = genOnly?.isNotEmpty ?? false;
     final buildType = isCustom ? 'custom' : results['build-type'].toLowerCase();
-    final limit = results['limit'] == null ? null : int.parse(results['limit']);
+    final limit = parseLimit(results['limit']);
 
     final result = await _generate(
       buildType: buildType,
@@ -184,11 +200,17 @@ Future<void> main(List<String> arguments) async {
       limit: limit,
       genOnly: genOnly,
     );
-    result.print();
+    result.printSummary();
   } on FormatException catch (e) {
-    GitStampLogger.red(e.message);
-    GitStampLogger.red('Usage: dart run git_stamp [options]');
+    GitStampLogger.error(e.message);
+    GitStampLogger.note('Run `dart run git_stamp --help` for usage.');
     exit(1);
+  } on ProcessException catch (e) {
+    GitStampLogger.error(
+      'Command failed: ${e.executable} ${e.arguments.join(' ')}',
+    );
+    GitStampLogger.note(e.message);
+    exit(e.errorCode == 0 ? 1 : e.errorCode);
   }
 }
 
@@ -201,13 +223,12 @@ Future<_GenerationResult> _generate({
   List<String>? genOnly,
 }) async {
   if (GitStampFile.loggingEnabled) {
-    GitStampLogger.lightGreen('Version: $gitStampVersion');
-    GitStampLogger.lightGreen(
-      'Build type: ${buildType == 'custom' ? 'custom ($genOnly)' : buildType}',
+    GitStampLogger.header(
+      version: gitStampVersion,
+      buildType: buildType == 'custom' ? 'custom ($genOnly)' : buildType,
+      encryptEnabled: encryptEnabled,
+      addingPackagesEnabled: addingPackageEnabled,
     );
-    GitStampLogger.lightGreen('Adding packages: $addingPackageEnabled');
-    GitStampLogger.lightGreen('');
-    GitStampLogger.logo();
   }
 
   final stopwatch = Stopwatch()..start();
@@ -293,9 +314,8 @@ void _generateDataFiles({
         : (data) => GitStampEncrypt.encrypt(data, key, iv);
   }
 
-  final encryptedTestText = model.encrypt
-      ? encrypt?.call(_decryptedTestText)
-      : null;
+  final encryptedTestText =
+      model.encrypt ? encrypt?.call(_decryptedTestText) : null;
 
   GitStampMain(model, _decryptedTestText, encryptedTestText).generate();
   ToolVersion().generate();
@@ -394,8 +414,15 @@ void _generateDataFiles({
 }
 
 void _addPackageToPubspec(String package) {
-  final formatted = package.padRight(18);
-  Process.runSync('dart', ['pub', 'add', package]).exitCode == 0
-      ? GitStampLogger.lightGrey('Adding package  [$formatted]  Success')
-      : GitStampLogger.red('Adding package  [$formatted]  Failed');
+  final result = Process.runSync('dart', ['pub', 'add', package]);
+  if (result.exitCode == 0) {
+    GitStampLogger.success('Added package $package');
+  } else {
+    throw ProcessException(
+      'dart',
+      ['pub', 'add', package],
+      result.stderr.toString().trim(),
+      result.exitCode,
+    );
+  }
 }

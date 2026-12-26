@@ -17,9 +17,17 @@ class Packages {
   ///
   /// Requires json map.
   factory Packages.fromJson(Map<String, dynamic> json) {
-    final packagesJson = json['packages'] as List<dynamic>?;
+    final packagesJson = json['packages'];
+    if (packagesJson is! List) return Packages(packages: const []);
+
     return Packages(
-      packages: packagesJson?.map((item) => Package.fromJson(item)).toList(),
+      packages: packagesJson
+          .whereType<Map>()
+          .map(
+            (item) => Package.fromJson(
+                item.map((key, value) => MapEntry('$key', value))),
+          )
+          .toList(),
     );
   }
 }
@@ -76,11 +84,17 @@ class Package {
   /// Requires json map.
   factory Package.fromJson(Map<String, dynamic> json) {
     return Package(
-      package: json['package'],
-      kind: json['kind'],
-      isDiscontinued: json['isDiscontinued'],
-      isCurrentRetracted: json['isCurrentRetracted'],
-      isCurrentAffectedByAdvisory: json['isCurrentAffectedByAdvisory'],
+      package: json['package'] is String ? json['package'] as String : null,
+      kind: json['kind'] is String ? json['kind'] as String : null,
+      isDiscontinued: json['isDiscontinued'] is bool
+          ? json['isDiscontinued'] as bool
+          : null,
+      isCurrentRetracted: json['isCurrentRetracted'] is bool
+          ? json['isCurrentRetracted'] as bool
+          : null,
+      isCurrentAffectedByAdvisory: json['isCurrentAffectedByAdvisory'] is bool
+          ? json['isCurrentAffectedByAdvisory'] as bool
+          : null,
       current: Version.fromJson(json['current']),
       upgradable: Version.fromJson(json['upgradable']),
       resolvable: Version.fromJson(json['resolvable']),
@@ -104,7 +118,9 @@ class Version {
   /// Creates an instance of [Version].
   ///
   /// Requires json map.
-  factory Version.fromJson(Map<String, dynamic>? json) {
-    return Version(version: json?['version']);
+  factory Version.fromJson(Object? json) {
+    if (json is! Map) return Version();
+    final value = json['version'];
+    return Version(version: value is String ? value : null);
   }
 }

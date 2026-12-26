@@ -6,7 +6,7 @@
 ///
 /// Stores information about the commits diff.
 class DiffList {
-  final Map<String, dynamic> _map;
+  final Map<String, String> _map;
 
   /// Creates an instance of [DiffList].
   ///
@@ -16,7 +16,9 @@ class DiffList {
   /// Creates an instance of [DiffList].
   ///
   /// Requires json map.
-  factory DiffList.fromJson(Map<String, dynamic> json) => DiffList(json);
+  factory DiffList.fromJson(Map<String, dynamic> json) => DiffList(
+        json.map((key, value) => MapEntry(key, value is String ? value : '')),
+      );
 
   /// Returns changes as a [String] by hash.
   ///
