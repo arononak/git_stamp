@@ -43,7 +43,7 @@ Advanced await-less **information provider** & **development tool**.
 
 ## 📑️ About ([Changelog](CHANGELOG.md))
 
-<img src="./images/flag.png" height="100" align="right">
+<img src="https://github.com/arononak/git_stamp/blob/main/images/flag.png?raw=true" height="100" align="right">
 
 ### Why Git Stamp?
 

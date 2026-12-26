@@ -13,6 +13,10 @@
 
 # CHANGELOG
 
+## 6.0.2
+
+* README.md - Changed flag image - fix
+
 ## 6.0.1
 
 * README.md - Changed flag image
