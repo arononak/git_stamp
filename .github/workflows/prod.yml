@@ -35,8 +35,8 @@ jobs:
       - run: make generate_version_file
       - run: git diff --exit-code -- bin/src/git_stamp_version.dart
       - run: make format-check
-      - run: flutter analyze
       - run: make -C example tests_unit
+      - run: flutter analyze
       - run: dart pub publish --dry-run
 
   publish:
