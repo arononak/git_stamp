@@ -21,6 +21,7 @@ jobs:
         with:
           flutter-version: '3.41.2'
           channel: 'stable'
+      - run: flutter pub get
       - run: make format-check
 
   unit_tests:
