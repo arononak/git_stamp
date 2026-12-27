@@ -12,7 +12,7 @@ Advanced await-less **information provider** & **development tool**.
 [![Likes](https://img.shields.io/pub/likes/git_stamp?style=flat&logo=dart&labelColor=289ACF&color=white)](https://pub.dev/packages/git_stamp)
 [![package publisher](https://img.shields.io/pub/publisher/git_stamp?style=flat&logo=dart&labelColor=289ACF&color=white)](https://pub.dev/packages/git_stamp/publisher)
 
-[<img src="https://raw.githubusercontent.com/arononak/git_stamp/refs/heads/main/images/aroncode.png" height="200" align="right">](https://pub.dev/packages/git_stamp)
+<img src="https://github.com/arononak/git_stamp/blob/main/images/flag.png?raw=true" height="70" align="right">
 
 - [Git Stamp 🏷 Stamp Every App Build!](#git-stamp--stamp-every-app-build)
   - [🏞️ Preview](#️-preview)
@@ -42,8 +42,6 @@ Advanced await-less **information provider** & **development tool**.
 </table>
 
 ## 📑️ About ([Changelog](CHANGELOG.md))
-
-<img src="https://github.com/arononak/git_stamp/blob/main/images/flag.png?raw=true" height="100" align="right">
 
 ### Why Git Stamp?
 
