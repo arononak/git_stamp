@@ -47,7 +47,7 @@ jobs:
           fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.1'
+          flutter-version: '3.41.2'
           channel: 'stable'
       - run: flutter --version
       - uses: actions/setup-java@v4

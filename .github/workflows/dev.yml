@@ -35,7 +35,7 @@ jobs:
           fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.1'
+          flutter-version: '3.41.2'
           channel: 'stable'
       - name: Install make on Windows
         if: runner.os == 'Windows'
@@ -50,7 +50,7 @@ jobs:
           fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.1'
+          flutter-version: '3.41.2'
           channel: 'stable'
       - run: make -C example tests_integration
 
@@ -64,7 +64,7 @@ jobs:
           fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.1'
+          flutter-version: '3.41.2'
           channel: 'stable'
       - run: make -C example build_firebase_web
       - uses: actions/upload-artifact@v4
@@ -107,7 +107,7 @@ jobs:
           fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.1'
+          flutter-version: '3.41.2'
           channel: 'stable'
       - uses: actions/setup-node@v4
         with:

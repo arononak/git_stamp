@@ -15,8 +15,8 @@ topics:
  - codegen
 
 environment:
-  sdk: '>=3.2.3 <4.0.0'
-  flutter: ">=3.27.1"
+  sdk: '>=3.6.2 <4.0.0'
+  flutter: ">=3.41.2"
 
 dependencies:
   flutter:

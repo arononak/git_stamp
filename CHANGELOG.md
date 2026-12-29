@@ -17,6 +17,7 @@
 
 * Updated **fl_chart** to 1.2.0
 * Updated **flutter_lints** to 6.0.0
+* Updated the minimum Dart and Flutter SDK requirements for dependency compatibility
 * GitStampPage - Expanded commit statistics with monthly activity, cumulative commit growth and weekday charts
 * GitStampPage - Commit activity and commit growth charts now cover the full repository history and support horizontal scrolling
 
