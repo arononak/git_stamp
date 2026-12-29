@@ -23,6 +23,7 @@
 * Made Flutter analysis tolerate informational SDK deprecation notices
 * GitStampPage - Expanded commit statistics with monthly activity, cumulative commit growth and weekday charts
 * GitStampPage - Commit activity and commit growth charts now cover the full repository history and support horizontal scrolling
+* CI - Dev workflow now commits the generated Git Stamp version file automatically
 
 ## 6.0.2
 

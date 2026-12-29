@@ -1,2 +1,2 @@
 /*Auto-generated from pubspec.yaml.*/
-const gitStampVersion = 'v6.0.2';
+const gitStampVersion = 'v6.1.0';

@@ -15,14 +15,35 @@ permissions:
 jobs:
   format:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.41.2'
           channel: 'stable'
       - run: flutter pub get
+      - name: Generate Git Stamp version file
+        run: make generate_version_file
       - run: make format-check analyze
+      - name: Commit generated version file
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- bin/src/git_stamp_version.dart; then
+            echo "Generated version file is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bin/src/git_stamp_version.dart
+          git diff --cached --check
+          git commit -m "Generate Git Stamp version file [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
 
   unit_tests:
     runs-on: ${{ matrix.os }}

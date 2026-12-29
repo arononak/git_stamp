@@ -21,6 +21,8 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: make generate_version_file
+      - name: Verify generated version file is clean
+        run: git diff --exit-code -- bin/src/git_stamp_version.dart
       - name: Validate release version
         run: |
           package_version="$(sed -n 's/^version: *//p' pubspec.yaml | head -n 1)"
