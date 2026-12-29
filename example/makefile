@@ -12,16 +12,16 @@ run: get
 	flutter run -d linux
 
 build: sync
-	flutter build web --release --web-renderer canvaskit
+	flutter build web --release
 
 build_firebase_web: get
 	dart run git_stamp --build-type full --adding-packages disabled --encrypt --debug-compile-key
-	flutter build web --release --web-renderer canvaskit
+	flutter build web --release
 	mkdir -p build/encrypted
 	cp -r build/web/* build/encrypted/
 	mv build/encrypted build/web/
 	dart run git_stamp --build-type full --adding-packages disabled
-	flutter build web --release --web-renderer canvaskit
+	flutter build web --release
 
 tests: tests_unit tests_integration
 
