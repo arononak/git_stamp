@@ -13,7 +13,7 @@
 
 # CHANGELOG
 
-## Unreleased
+## 6.1.0
 
 * Updated **fl_chart** to 1.2.0
 * Updated **flutter_lints** to 6.0.0
