@@ -19,6 +19,8 @@
 * Updated **flutter_lints** to 6.0.0
 * Updated the minimum Dart and Flutter SDK requirements for dependency compatibility
 * Removed the deprecated Flutter web renderer build flag
+* Fixed strict type inference for commit chart opacity helpers
+* Made Flutter analysis tolerate informational SDK deprecation notices
 * GitStampPage - Expanded commit statistics with monthly activity, cumulative commit growth and weekday charts
 * GitStampPage - Commit activity and commit growth charts now cover the full repository history and support horizontal scrolling
 

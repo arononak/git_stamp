@@ -35,8 +35,7 @@ jobs:
           fi
       - run: make format-check
       - run: make -C example tests_unit
-      - run: flutter analyze
-      - run: dart pub publish --dry-run
+      - run: make analyze publish-dry-run
 
   publish:
     needs: validate

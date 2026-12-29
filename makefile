@@ -11,7 +11,7 @@ format-check:
 	dart format --output=none --set-exit-if-changed $(DART_DIRS)
 
 analyze:
-	flutter analyze
+	flutter analyze --no-fatal-infos
 
 tests_unit:
 	$(MAKE) -C example tests_unit

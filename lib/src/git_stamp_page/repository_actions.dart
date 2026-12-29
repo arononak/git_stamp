@@ -29,7 +29,7 @@ extension _GitStampNode on GitStampNode {
 }
 
 extension _Color on Color {
-  Color changeOpacity(opacity) => withAlpha((255.0 * opacity).round());
+  Color changeOpacity(double opacity) => withAlpha((255.0 * opacity).round());
 }
 
 void _showDetailsBottomSheet(
