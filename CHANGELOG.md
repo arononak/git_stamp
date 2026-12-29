@@ -13,6 +13,13 @@
 
 # CHANGELOG
 
+## Unreleased
+
+* Updated **fl_chart** to 1.2.0
+* Updated **flutter_lints** to 6.0.0
+* GitStampPage - Expanded commit statistics with monthly activity, cumulative commit growth and weekday charts
+* GitStampPage - Commit activity and commit growth charts now cover the full repository history and support horizontal scrolling
+
 ## 6.0.2
 
 * README.md - Changed flag image - fix

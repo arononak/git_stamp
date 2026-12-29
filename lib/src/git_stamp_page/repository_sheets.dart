@@ -70,6 +70,12 @@ class _GitStampStatisticsSheet extends StatelessWidget {
               const Center(child: Text('No commit statistics available')),
             ] else ...[
               const SizedBox(height: 8),
+              Text(
+                'Commits by author',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
               Center(
                 child: _GitStampCommitChart(
                   entries: entries,
@@ -79,6 +85,28 @@ class _GitStampStatisticsSheet extends StatelessWidget {
               const SizedBox(height: 12),
               Divider(color: colorScheme.outlineVariant),
               const SizedBox(height: 4),
+              const SizedBox(height: 12),
+              _GitStampChartCard(
+                title: 'Commit activity',
+                subtitle: 'Full repository history',
+                child:
+                    _GitStampMonthlyBarChart(commitList: gitStamp.commitList),
+              ),
+              const SizedBox(height: 12),
+              _GitStampChartCard(
+                title: 'Commit growth',
+                subtitle: 'Cumulative commits across full history',
+                child: _GitStampCumulativeLineChart(
+                    commitList: gitStamp.commitList),
+              ),
+              const SizedBox(height: 12),
+              _GitStampChartCard(
+                title: 'Commits by weekday',
+                subtitle: 'All recorded commits',
+                child:
+                    _GitStampWeekdayBarChart(commitList: gitStamp.commitList),
+              ),
+              const SizedBox(height: 16),
               ...entries.indexed.map((entry) {
                 final index = entry.$1;
                 final author = entry.$2;
@@ -193,6 +221,450 @@ class _GitStampCommitChart extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _GitStampChartCard extends StatelessWidget {
+  const _GitStampChartCard({
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+          ),
+          const SizedBox(height: 8),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+List<DateTime> _commitDates(List<Commit> commits) {
+  final dates = commits
+      .map((commit) => DateTime.tryParse(commit.date))
+      .whereType<DateTime>()
+      .toList()
+    ..sort();
+  return dates;
+}
+
+class _GitStampMonthlyBarChart extends StatefulWidget {
+  const _GitStampMonthlyBarChart({required this.commitList});
+
+  final List<Commit> commitList;
+
+  @override
+  State<_GitStampMonthlyBarChart> createState() =>
+      _GitStampMonthlyBarChartState();
+}
+
+class _GitStampMonthlyBarChartState extends State<_GitStampMonthlyBarChart> {
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dates = _commitDates(widget.commitList);
+    if (dates.isEmpty) {
+      return const SizedBox(
+        height: 180,
+        child: Center(child: Text('No dated commits')),
+      );
+    }
+
+    final start = dates.first;
+    final end = dates.last;
+    final monthCount =
+        (end.year - start.year) * 12 + end.month - start.month + 1;
+    final months = List.generate(
+      monthCount,
+      (index) => DateTime(start.year, start.month + index, 1),
+    );
+    final counts = [
+      for (final month in months)
+        dates
+            .where(
+                (date) => date.year == month.year && date.month == month.month)
+            .length,
+    ];
+    final maxCount =
+        counts.isEmpty ? 1 : counts.reduce((a, b) => a > b ? a : b);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_controller.hasClients) {
+        _controller.jumpTo(_controller.position.maxScrollExtent);
+      }
+    });
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final chartWidth = math.max(constraints.maxWidth, months.length * 40.0);
+        return SizedBox(
+          height: 180,
+          child: SingleChildScrollView(
+            controller: _controller,
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: chartWidth,
+              child: BarChart(
+                BarChartData(
+                  maxY: (maxCount + 1).toDouble(),
+                  gridData: FlGridData(
+                    drawVerticalLine: false,
+                    horizontalInterval: (maxCount / 4).clamp(1, 100).toDouble(),
+                    getDrawingHorizontalLine: (value) => FlLine(
+                      color: colorScheme.outlineVariant,
+                      strokeWidth: 1,
+                    ),
+                  ),
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 28,
+                        getTitlesWidget: (value, meta) => Text(
+                          value.toInt().toString(),
+                          style: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
+                            fontSize: 9,
+                          ),
+                        ),
+                      ),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 24,
+                        getTitlesWidget: (value, meta) {
+                          final index = value.toInt();
+                          if (index < 0 || index >= months.length) {
+                            return const SizedBox.shrink();
+                          }
+                          final labelInterval = months.length > 24 ? 6 : 2;
+                          if (index % labelInterval != 0 &&
+                              index != months.length - 1) {
+                            return const SizedBox.shrink();
+                          }
+                          final month = months[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              '${month.month.toString().padLeft(2, '0')}/${month.year.toString().substring(2)}',
+                              style: TextStyle(
+                                color: colorScheme.onSurfaceVariant,
+                                fontSize: 9,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  barTouchData: BarTouchData(enabled: false),
+                  barGroups: counts.indexed
+                      .map(
+                        (entry) => BarChartGroupData(
+                          x: entry.$1,
+                          barRods: [
+                            BarChartRodData(
+                              toY: entry.$2.toDouble(),
+                              width: 10,
+                              borderRadius: BorderRadius.circular(3),
+                              color: colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _GitStampCumulativeLineChart extends StatefulWidget {
+  const _GitStampCumulativeLineChart({required this.commitList});
+
+  final List<Commit> commitList;
+
+  @override
+  State<_GitStampCumulativeLineChart> createState() =>
+      _GitStampCumulativeLineChartState();
+}
+
+class _GitStampCumulativeLineChartState
+    extends State<_GitStampCumulativeLineChart> {
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dates = _commitDates(widget.commitList);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (dates.isEmpty) {
+      return const SizedBox(
+        height: 180,
+        child: Center(child: Text('No dated commits')),
+      );
+    }
+
+    final start = dates.first;
+    final end = dates.last;
+    final monthCount =
+        (end.year - start.year) * 12 + end.month - start.month + 1;
+    final months = List.generate(
+      monthCount,
+      (index) => DateTime(start.year, start.month + index, 1),
+    );
+    final spots = <FlSpot>[];
+    for (var index = 0; index < months.length; index++) {
+      final month = months[index];
+      final cumulative = dates
+          .where((date) =>
+              date.year < month.year ||
+              (date.year == month.year && date.month <= month.month))
+          .length;
+      spots.add(FlSpot(index.toDouble(), cumulative.toDouble()));
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_controller.hasClients) {
+        _controller.jumpTo(_controller.position.maxScrollExtent);
+      }
+    });
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final chartWidth = math.max(constraints.maxWidth, months.length * 40.0);
+        return SizedBox(
+          height: 180,
+          child: SingleChildScrollView(
+            controller: _controller,
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: chartWidth,
+              child: LineChart(
+                LineChartData(
+                  minY: 0,
+                  gridData: FlGridData(
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (value) => FlLine(
+                      color: colorScheme.outlineVariant,
+                      strokeWidth: 1,
+                    ),
+                  ),
+                  borderData: FlBorderData(show: false),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 32,
+                        getTitlesWidget: (value, meta) => Text(
+                          value.toInt().toString(),
+                          style: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
+                            fontSize: 9,
+                          ),
+                        ),
+                      ),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 24,
+                        getTitlesWidget: (value, meta) {
+                          final index = value.toInt();
+                          if (index < 0 || index >= months.length) {
+                            return const SizedBox.shrink();
+                          }
+                          final labelInterval = months.length > 24 ? 6 : 2;
+                          if (index % labelInterval != 0 &&
+                              index != months.length - 1) {
+                            return const SizedBox.shrink();
+                          }
+                          final month = months[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              '${month.month.toString().padLeft(2, '0')}/${month.year.toString().substring(2)}',
+                              style: TextStyle(
+                                color: colorScheme.onSurfaceVariant,
+                                fontSize: 9,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  lineTouchData: LineTouchData(enabled: false),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: spots,
+                      isCurved: true,
+                      barWidth: 3,
+                      color: colorScheme.tertiary,
+                      dotData: const FlDotData(show: false),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        color: colorScheme.tertiary.withAlpha(38),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _GitStampWeekdayBarChart extends StatelessWidget {
+  const _GitStampWeekdayBarChart({required this.commitList});
+
+  final List<Commit> commitList;
+
+  @override
+  Widget build(BuildContext context) {
+    final counts = List<int>.filled(7, 0);
+    for (final date in _commitDates(commitList)) {
+      counts[date.weekday - 1]++;
+    }
+    final maxCount =
+        counts.isEmpty ? 1 : counts.reduce((a, b) => a > b ? a : b);
+    final colorScheme = Theme.of(context).colorScheme;
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    return SizedBox(
+      height: 180,
+      child: BarChart(
+        BarChartData(
+          maxY: (maxCount + 1).toDouble(),
+          gridData: FlGridData(
+            drawVerticalLine: false,
+            getDrawingHorizontalLine: (value) => FlLine(
+              color: colorScheme.outlineVariant,
+              strokeWidth: 1,
+            ),
+          ),
+          borderData: FlBorderData(show: false),
+          titlesData: FlTitlesData(
+            topTitles:
+                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles:
+                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 28,
+                getTitlesWidget: (value, meta) => Text(
+                  value.toInt().toString(),
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 9,
+                  ),
+                ),
+              ),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 24,
+                getTitlesWidget: (value, meta) {
+                  final index = value.toInt();
+                  if (index < 0 || index >= labels.length) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      labels[index],
+                      style: TextStyle(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 9,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          barTouchData: BarTouchData(enabled: false),
+          barGroups: counts.indexed
+              .map(
+                (entry) => BarChartGroupData(
+                  x: entry.$1,
+                  barRods: [
+                    BarChartRodData(
+                      toY: entry.$2.toDouble(),
+                      width: 14,
+                      borderRadius: BorderRadius.circular(4),
+                      color: colorScheme.secondary,
+                    ),
+                  ],
+                ),
+              )
+              .toList(),
+        ),
       ),
     );
   }
